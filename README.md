@@ -13,7 +13,7 @@ O repositório compara a dinâmica de um surto agudo de influenza em população
 | `simulacao.py` | Script principal que integra o SIR, executa o AC 2D (20 rodadas), verifica conservação populacional, calcula D_K e R^2 e gera as figuras/CSV. |
 | `requirements.txt` | Bibliotecas Python necessárias para reproduzir os experimentos. |
 | `resultados/` | Figuras (`fig1` a `fig4`) e tabela numérica (`resumo_metricas.csv`) geradas automaticamente. |
-| `artigo/` | Código-fonte em LaTeX e versão final em PDF (`Artigo.pdf` ou `main.pdf`). |
+| `artigo/` | Código-fonte em LaTeX e versão final em PDF (`Artigo.pdf` e `Artigo.tex`). |
 | `Prompts.md` | Registro dos prompts de inteligência artificial utilizados no apoio ao desenvolvimento. |
 
 ## 2. Metodologia Resumida
