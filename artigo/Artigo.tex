@@ -1,0 +1,141 @@
+% Artigo no formato de Scientific Reports (classe article, sem arquivos externos).
+% Compilar no Overleaf com pdfLaTeX. Figuras na pasta resultados/.
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[super,comma,sort&compress]{natbib}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{resultados/}}
+
+\title{\bfseries Estrutura espacial na propagação de influenza em população fechada: comparação entre um modelo SIR determinístico e um autômato celular estocástico}
+\author{{Christian Carvalho Torres de Lira}\\ \small {UFRPE | christian.torres@ufrpe.br}}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Modelos compartimentais supõem mistura homogênea, hipótese que ignora a localidade dos contatos. Comparamos um modelo SIR determinístico com um autômato celular (AC) estocástico bidimensional, de $28\times28$ células e vizinhança de von Neumann, parametrizados para influenza ($\beta=1{,}66$~dia$^{-1}$; $1/\gamma=2{,}2$~dias). Avaliamos, em 20 rodadas, a vacinação inicial de 20\% dos suscetíveis e quantificamos o padrão espacial dos infectados pela dimensão de Kolmogorov ($D_K$). Sem vacinação, a taxa de ataque foi 97,1\% no SIR e, em média, 56,4\% (desvio-padrão 24,5) no AC. Com vacinação, foi 74,9\% e 6,3\% (desvio-padrão 4,0), respectivamente. No AC, o $D_K$ médio no pico passou de 0,828 para 0,651. Os resultados mostram que a representação dos contatos altera substancialmente as previsões de magnitude, velocidade e efeito da intervenção. Os valores do AC dependem das escolhas de discretização e não constituem estimativas calibradas para um surto real.
+\end{abstract}
+
+\section*{Introdução}
+O modelo SIR divide uma população em suscetíveis ($S$), infectados ($I$) e recuperados ($R$). Em sua forma determinística e sem demografia, é uma referência para epidemias curtas em populações fechadas\citep{keeling2008}. Um exemplo clássico é o surto de influenza em um internato no norte da Inglaterra, em 1978\citep{bmj1978}, usado por Keeling e Rohani para ilustrar esse modelo\citep{keeling2008}.
+
+A formulação clássica supõe que qualquer indivíduo pode contatar qualquer outro. Autômatos celulares, nos quais o estado de cada célula é atualizado segundo regras locais\citep{schiff2008}, permitem relaxar essa hipótese. A transmissão restrita a vizinhos produz agrupamentos espaciais, cuja ocupação pode ser descrita pela dimensão obtida por contagem de caixas (\emph{box-counting})\citep{schiff2008}.
+
+Este trabalho pergunta como a localidade dos contatos modifica a dinâmica epidêmica e o efeito de uma vacinação inicial. Para isso, comparamos os dois modelos sob os mesmos $\beta$ e $\gamma$, por meio de um programa reprodutível, \texttt{simulacao.py}.
+
+\section*{Resultados}
+\subsection*{Dinâmica no cenário sem vacinação}
+O SIR apresentou pico de 292,1 infectados no dia 5,50 e taxa de ataque de 97,1\%. No AC, a média dos picos individuais foi 47,7 infectados, a média dos tempos de pico foi 16,4 dias e a taxa de ataque média foi 56,4\% (Tabela~\ref{tab:resumo}). A epidemia espacial foi, portanto, menor e mais lenta em média (Fig.~\ref{fig:curvas}). A variabilidade entre rodadas foi grande: a taxa de ataque variou de 0,9\% a 85,8\%, incluindo uma rodada (semente 18) em que a transmissão se extinguiu após apenas sete infecções acumuladas.
+
+\begin{table}[ht]
+\centering\small
+\caption{Resumo dos resultados. Para o AC, média (desvio-padrão) de 20 rodadas. A taxa de ataque é o total de infectados, incluindo os três iniciais, dividido por $N=784$. ``--'' indica métrica não calculada.}
+\label{tab:resumo}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Sem vacinação} & \multicolumn{2}{c}{Vacinação de 20\%}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Métrica & SIR & AC & SIR & AC\\
+\midrule
+Pico de $I$ & 292,1 & 47,7 (20,4) & 183,8 & 11,8 (4,2)\\
+Tempo do pico (dias) & 5,50 & 16,4 (8,3) & 7,00 & 6,7 (6,5)\\
+Taxa de ataque (\%) & 97,1 & 56,4 (24,5) & 74,9 & 6,3 (4,0)\\
+Duração (dias) & -- & 48,0 (14,7) & -- & 18,4 (10,1)\\
+$D_K$ no início & -- & 0,043 (0,073) & -- & 0,043 (0,073)\\
+$D_K$ no pico & -- & 0,828 (0,216) & -- & 0,651 (0,232)\\
+$D_K$ no declínio & -- & 0,563 (0,154) & -- & 0,338 (0,173)\\
+$R^2$ no pico & -- & 0,985 (0,026) & -- & 0,909 (0,140)\\
+$R^2$ no declínio & -- & 0,953 (0,048) & -- & 0,854 (0,125)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{fig1_curvas_sir_ac.png}
+\caption{Cenário sem vacinação. Compartimentos no SIR (linha tracejada) e no AC (linha contínua: média das 20 rodadas; faixa: percentis 10 a 90). O pico da curva média difere da média dos picos individuais porque as rodadas atingem o máximo em tempos distintos.}
+\label{fig:curvas}
+\end{figure}
+
+\subsection*{Padrões espaciais e dimensão de Kolmogorov}
+A Fig.~\ref{fig:mapas} mostra uma rodada representativa (semente 15). Sem vacinação, formam-se regiões contíguas de recuperados, com infectados concentrados sobretudo em suas bordas. Com vacinação, nessa rodada, a transmissão permaneceu restrita a poucos focos.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.84\linewidth]{fig2_mapas_espaciais.png}
+\caption{Mapas da semente 15 no início, pico e declínio, sem vacinação (acima) e com vacinação (abaixo). Estados: suscetível (S), infectado (I), recuperado (R) e vacinado (V).}
+\label{fig:mapas}
+\end{figure}
+
+No início, com apenas três infectados, o $D_K$ médio foi 0,043. Em 14 das 20 sementes, $N(b)$ não variou com $b$, resultando em $D_K=0$ e $R^2$ indefinido; esse instante é pouco informativo. Sem vacinação, o $D_K$ médio foi 0,828 no pico e 0,563 no declínio. Com vacinação, foi 0,651 e 0,338, respectivamente. A Fig.~\ref{fig:box} ilustra as regressões para a semente 15 sem vacinação, com $D_K=0{,}790$ ($R^2=0{,}997$) no pico e $D_K=0{,}623$ ($R^2=0{,}983$) no declínio.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\linewidth]{fig3_box_counting.png}
+\caption{Contagem de caixas para a matriz de infectados (semente 15, sem vacinação), com $b\in\{1,2,4,7\}$. A inclinação da reta é $D_K$. No início, a reta horizontal torna $R^2$ indefinido.}
+\label{fig:box}
+\end{figure}
+
+\subsection*{Efeito da vacinação inicial}
+No SIR, a vacinação reduziu o pico em 37,1\% e a taxa de ataque em 22,8\%, em termos relativos. No AC, as reduções das médias foram de 75,2\% e 88,8\% (Fig.~\ref{fig:vac}). Na comparação pareada por semente, a taxa de ataque foi menor com vacinação em 19 das 20 rodadas e igual na restante (semente 18).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\linewidth]{fig4_vacinacao.png}
+\caption{Efeito da vacinação. Esquerda: infectados no tempo (SIR e AC). Direita: distribuição da taxa de ataque nas 20 rodadas do AC.}
+\label{fig:vac}
+\end{figure}
+
+\section*{Discussão}
+Sob os mesmos $\beta$ e $\gamma$, o AC produziu, em média, epidemias menores que as do SIR. Uma explicação compatível com os mapas é a depleção local de suscetíveis: um infectado cercado por recuperados ou outros infectados tem poucas oportunidades de transmissão, mesmo que restem suscetíveis distantes. Na grade, vacinados também ocupam posições vizinhas e podem interromper caminhos de transmissão, o que é coerente com o efeito proporcionalmente maior da intervenção. Esses mecanismos não foram isolados experimentalmente.
+
+A razão $R_0=\beta/\gamma\approx3{,}65$ refere-se ao SIR com mistura homogênea e não deve ser interpretada como o número reprodutivo efetivo na grade, onde cada célula tem somente quatro contatos.
+
+Os menores valores de $D_K$ com vacinação indicam menor variação de $N(b)$ entre as escalas analisadas. Como há também menos células infectadas, $D_K$ não separa, neste desenho, o efeito da geometria do efeito da densidade. Os valores são descritivos e não demonstram, por si, que os agrupamentos sejam fractais.
+
+\subsection*{Limitações}
+Primeiro, a grade $28\times28$ permite poucas escalas de contagem (quatro tamanhos de caixa, menos de uma década), o que torna $D_K$ uma estimativa grosseira e sujeita a efeitos de tamanho finito; um $R^2$ elevado com quatro pontos não basta para estabelecer comportamento de escala. Segundo, a população é fechada: não há nascimentos, mortes, importação de casos nem mobilidade de longo alcance. Terceiro, $\beta$ e $\gamma$ são fixos, sem heterogeneidade individual, período de latência ou mudança de comportamento; a vacina é considerada totalmente eficaz e aplicada antes do surto.
+
+Além disso, o AC depende do passo de tempo $\Delta t$ e da conversão de taxas em probabilidades. Testes exploratórios com outros valores de $\Delta t$, não incluídos no arquivo de métricas, indicaram forte sensibilidade da taxa de ataque; uma análise sistemática é necessária antes de qualquer uso quantitativo. Também foram testadas apenas 20 sementes e uma cobertura vacinal, e nenhum modelo foi ajustado aos dados diários do surto de 1978\citep{bmj1978}. O internato tinha 763 alunos, enquanto a simulação usa 784 indivíduos e três infectados iniciais.
+
+\section*{Métodos}
+\subsection*{Finalidade e relevância de simulacao.py}
+O programa \texttt{simulacao.py} é o instrumento que gera a análise deste artigo. Ele integra o SIR, executa o AC nos dois cenários, verifica a conservação populacional, calcula $D_K$ e $R^2$ e grava as quatro figuras e a tabela \texttt{resumo\_metricas.csv} na pasta \texttt{resultados/}. Sua relevância está em tornar as hipóteses explícitas e os resultados verificáveis: com sementes fixas e o mesmo ambiente de software, outra pessoa pode repetir o experimento, além de alterar parâmetros para testar a robustez das conclusões. Trata-se de uma ferramenta de estudo, não de um sistema de previsão epidemiológica.
+
+\subsection*{Modelo SIR}
+Utilizou-se o SIR sem demografia\citep{keeling2008}, escrito em números de indivíduos:
+\begin{equation*}
+\frac{dS}{dt}=-\frac{\beta SI}{N},\qquad \frac{dI}{dt}=\frac{\beta SI}{N}-\gamma I,\qquad \frac{dR}{dt}=\gamma I,
+\end{equation*}
+com $\beta=1{,}66$~dia$^{-1}$, $\gamma=1/2{,}2$~dia$^{-1}$, $N=784$ e $I(0)=3$. A integração usou \texttt{scipy.integrate.solve\_ivp} (RK45). No cenário com vacinação, 156 indivíduos foram retirados de $S(0)$ e mantidos em um compartimento constante $V$.
+
+\subsection*{Autômato celular}
+A grade tem $28\times28$ células nos estados S, I, R ou V, vizinhança de von Neumann e contorno periódico. A atualização é síncrona, com $\Delta t=0{,}25$~dia. Um suscetível com $k$ vizinhos infectados é infectado com probabilidade
+\begin{equation*}
+P_{S\to I}=1-(1-p)^k,\qquad p=1-e^{-\beta\Delta t/4}\approx0{,}0986,
+\end{equation*}
+e um infectado se recupera com probabilidade $q=1-e^{-\gamma\Delta t}\approx0{,}1074$. R e V são absorventes. Cada rodada começa com três infectados em posições aleatórias e termina sem infectados. Foram usadas as sementes 0 a 19. No cenário de intervenção, 20\% das 781 células suscetíveis (156) foram vacinadas em $t=0$, ao acaso. Os dois cenários compartilham, por semente, os focos iniciais e a sequência de números aleatórios da dinâmica. Em cada passo, verificou-se que $S+I+R+V=784$.
+
+\subsection*{Contagem de caixas e instantes analisados}
+Para a matriz binária de infectados, contou-se o número $N(b)$ de caixas $b\times b$ ocupadas, com $b\in\{1,2,4,7\}$. $D_K$ é a inclinação da regressão linear de $\log N(b)$ sobre $\log(1/b)$\citep{schiff2008}. Sem infectados, registra-se valor ausente; se $N(b)$ for constante, $D_K=0$ e $R^2$ é indefinido. Médias e desvios-padrão amostrais ignoram valores ausentes. O início é $t=0$; o pico é o primeiro máximo de $I$; o declínio é o primeiro instante posterior em que $I$ é no máximo metade do pico. A rodada representativa é aquela cuja taxa de ataque sem vacinação é a mais próxima da mediana.
+
+\section*{Disponibilidade de código e dados}
+O código, o artigo, os dados gerados e o registro de prompts são disponibilizados no repositório \url{https://github.com/christiantlira/Epidemiologio-e-automatos-celulares}. A simulação é executada com \texttt{python simulacao.py}, após a instalação das dependências listadas em \texttt{requirements.txt}.
+
+\section*{Declaração de uso de IA}
+Foi utilizado o assistente de inteligência artificial generativa Claude (Anthropic) para implementar o script de simulação e redigir a versão inicial deste manuscrito. O prompt está registrado em \url{https://github.com/christiantlira/Epidemiologio-e-automatos-celulares/blob/main/Prompts.md}. A IA não é autora do trabalho.
+
+\begin{thebibliography}{9}
+\bibitem{keeling2008} Keeling, M. J. \& Rohani, P. \emph{Modeling Infectious Diseases in Humans and Animals} (Princeton University Press, 2008).
+\bibitem{bmj1978} Anonymous. Influenza in a boarding school. \emph{Br. Med. J.} \textbf{1}, 587 (1978).
+\bibitem{schiff2008} Schiff, J. L. \emph{Cellular Automata: A Discrete View of the World} (Wiley-Interscience, 2008).
+\end{thebibliography}
+\end{document}
